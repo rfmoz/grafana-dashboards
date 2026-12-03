@@ -6,6 +6,14 @@
 [![Since](https://img.shields.io/badge/since-2017-blue)](https://github.com/rfmoz/grafana-dashboards)
 [![GitHub stars](https://img.shields.io/github/stars/rfmoz/grafana-dashboards)](https://github.com/rfmoz/grafana-dashboards/stargazers)
 
+## Prometheus data source requirements
+
+The dashboards use `$__rate_interval`, which depends on the Prometheus data source's **Scrape interval**. It must match Prometheus's real `scrape_interval`; otherwise `rate()` panels can show `No data` at short ranges (e.g. 30m) while longer ranges work.
+
+This is a **data source** setting, not a dashboard one. Set it in **Connections → Data sources → Prometheus → Advanced settings → Interval behaviour → Scrape interval** (older Grafana: **Configuration → Data sources → Scrape interval**); requires the org admin role. For provisioned data sources, set `jsonData.timeInterval` instead (Terraform: `json_data_encoded.timeInterval`). The real value is `global.scrape_interval` in `prometheus.yml` or Prometheus → **Status → Configuration**. If targets differ, use the longest one.
+
+See Grafana's [`$__rate_interval` docs](https://grafana.com/docs/grafana/latest/datasources/prometheus/template-variables/#use-__rate_interval) and [troubleshooting](https://grafana.com/docs/grafana/latest/datasources/prometheus/troubleshooting/#scrape-interval-mismatch).
+
 ## Node Exporter Full
 
 - For node_exporter
@@ -21,7 +29,6 @@ Only requires the default job_name: node, add as many targets as you need in `/e
 
 Recommended for prometheus-node-exporter the arguments `--collector.systemd`, `--collector.processes`, `--collector.interrupts` and `--collector.tcpstat` because the dashboard uses some of their metrics. These collectors are disabled by default.
 
-> - `timeInterval` in the Grafana data source has to be set accordingly to the `scrape_interval` configured in Prometheus. You can do this by navigating to connections > Data sources > Prometheus and set Scrape Interval under Interval behaviour. When using provisioning, this is set with the attribute `jsonData.timeInterval`.
 > - For prometheus-node-exporter v.0.16 or older, use `node-exporter-full-old.json`
 > - Thanks to the [PCP project](http://pcp.io) for documenting the values reported by the kernel in `/proc` (in their `/pmdas/linux/help` src file mainly).
 
